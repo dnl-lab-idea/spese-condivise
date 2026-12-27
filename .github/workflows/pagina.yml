@@ -1,0 +1,36 @@
+name: Pubblica pagina da zip
+on:
+  push:
+    paths:
+      - 'R*.zip'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  pubblica:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scompatta lo zip piu recente e sostituisci la pagina
+        run: |
+          Z="$(ls -1 R*.zip | sort -V | tail -n1)"
+          echo "Zip: $Z"
+          rm -rf /tmp/nuovo && mkdir /tmp/nuovo
+          unzip -q "$Z" -d /tmp/nuovo
+          # se lo zip contiene una sola cartella, usa il suo contenuto
+          if [ "$(ls -A /tmp/nuovo | wc -l)" = "1" ] && [ -d "/tmp/nuovo/$(ls -A /tmp/nuovo)" ]; then
+            SRC="/tmp/nuovo/$(ls -A /tmp/nuovo)"
+          else
+            SRC=/tmp/nuovo
+          fi
+          test -f "$SRC/index.html" || { echo "ERRORE: nello zip manca index.html"; exit 1; }
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github -exec rm -rf {} +
+          cp -r "$SRC"/. .
+          touch .nojekyll
+      - name: Salva e pubblica
+        run: |
+          git config user.name "Dnl. Lab idea"
+          git config user.email "dnl.lab.idea@gmail.com"
+          git add -A
+          git commit -m "Pagina aggiornata da zip" || echo "Nessuna modifica"
+          git push
