@@ -277,7 +277,7 @@ async function startApp() {
     else { showSetup('choose'); setErr(tr('Collegamento non riuscito: controlla la connessione e riapri l\'app.')); }
   }
 }
-window.__onLang = () => { refreshModeUI(); fillLangSel(); applySection(); };
+window.__onLang = () => { refreshModeUI(); fillLangSel(); applySection(); paint(); };
 
 // ---------- schermata iniziale ----------
 let goSharedHome = () => {};
@@ -287,7 +287,7 @@ function showSetup(step) {
   $('setupX').style.display = 'block'; setErr('');
   $('suChoose').hidden = step !== 'choose'; $('suShared').hidden = step !== 'shared';
   $('suBack').hidden = step === 'choose';
-  $('suImport').hidden = !!mode; $('suGear').hidden = !mode || step !== 'choose';
+  $('suImport').hidden = step !== 'choose'; $('suGear').hidden = !mode || step !== 'choose';
   if (step === 'choose') { const c = mode ? curSlot() : ''; ['Pers:personal', 'Fam:family', 'Sep:separated'].forEach(x => { const [i, k] = x.split(':'); $('su' + i).classList.toggle('cur', c === k); }); }
 }
 function resetShared() {
@@ -345,7 +345,7 @@ async function joinCode() {
 }
 function setupHandlers() {
   $('suPers').onclick = () => { if (mode) return switchTo('personal'); ls.set('profile', 'family'); setState('personal', 'local', null); $('persNoteX').classList.add('on'); };
-  $('homeBtn').onclick = () => { fromSettings = false; skipPush = false; showSetup('choose'); };
+  $('homeBtn').onclick = () => goBack();
   $('persNoteOk').onclick = () => { $('persNoteX').classList.remove('on'); startApp(); };
   const goShared = p => { ls.set('profile', p); ls.set('homeTarget', p); fromSettings = false; hasExisting = false; resetShared(); $('suProf').value = p; showSetup('shared'); };
   goSharedHome = goShared;
@@ -360,6 +360,14 @@ function setupHandlers() {
       if (d && typeof d === 'object') target = await askMode();
       else target = 'personal';   // il vecchio controllo del file mostrerà l'errore
       if (!target) return;
+    }
+    if (d && typeof d === 'object' && (mode || ls.get('slot_' + target))) {
+      const pend = JSON.stringify({ target, text: JSON.stringify({ ...d, modo: target }) });
+      if (mode && curSlot() === target) { $('setupX').style.display = 'none'; runImport('sImpFile', JSON.parse(pend).text); return; }
+      try { sessionStorage.setItem('pendImp', pend); } catch (e) { return; }
+      saveCurSlot();
+      if (ls.get('slot_' + target)) { switchTo(target); return; }
+      setState(null, null, null); ls.set('mode', null); ls.set('store', null); ls.set('registro', null); location.reload(); return;
     }
     $('setupX').style.display = 'none';
     ls.set('profile', target === 'separated' ? 'separated' : 'family');
@@ -524,10 +532,77 @@ async function buy() {
   }
   $('lkBuy').disabled = false;
 }
+// ---------- indietro: un tocco, un passo ----------
+function runImport(id, text) {
+  const h = $(id) && $(id).onchange; if (h) h({ target: { files: [new File([text], 'import.dnl')], value: '' } });
+}
+const DIALOGS = () => [...document.querySelectorAll('.ov')].filter(o => o.id && o.id !== 'persNoteX');
+let navStack = [], navNow = null, navBusy = false, navReady = false;
+const navSave = () => { try { sessionStorage.setItem('nav', JSON.stringify({ s: navStack, n: navNow })); } catch (e) {} };
+function snap() {
+  const home = $('setupX').style.display === 'block';
+  return { home, shared: home && !$('suShared').hidden, slot: mode ? curSlot() : '', tab: location.hash === '#personali' ? 'p' : '', ov: DIALOGS().filter(o => o.classList.contains('on')).map(o => o.id) };
+}
+const key = x => JSON.stringify(x.home ? [1, x.shared, x.ov] : [0, x.slot, x.tab, x.ov]);
+const isRoot = x => x.home && !x.shared && !x.ov.length;
+function canBack() { return navReady && (navStack.length > 0 || !isRoot(snap()) || $('askX').style.display === 'flex'); }
+function guard() { if (canBack() && !(history.state && history.state.nav)) history.pushState({ nav: 1 }, ''); }
+function paint() {
+  const b = $('homeBtn'); if (!b) return;
+  b.textContent = tr('‹ Indietro'); b.setAttribute('aria-label', tr('‹ Indietro').replace('‹ ', ''));
+  b.style.display = canBack() && $('setupX').style.display !== 'block' ? '' : 'none';
+}
+function track() {
+  if (!navReady || navBusy) return;
+  const x = snap();
+  if (navNow && key(x) !== key(navNow)) {
+    const top = navStack[navStack.length - 1];
+    if (top && key(top) === key(x)) navStack.pop(); else navStack.push(navNow);
+  }
+  navNow = x; navSave(); paint(); guard();
+}
+function apply(t) {
+  if (t.home) { showSetup(t.shared ? 'shared' : 'choose'); }
+  else {
+    if (t.slot && mode && t.slot !== curSlot()) { navNow = t; navSave(); switchTo(t.slot); }
+    $('setupX').style.display = 'none';
+    if ((location.hash === '#personali') !== (t.tab === 'p')) { history.replaceState(history.state, '', t.tab ? '#personali' : location.pathname + location.search); window.dispatchEvent(new Event('hashchange')); }
+  }
+  DIALOGS().forEach(o => o.classList.toggle('on', t.ov.includes(o.id)));
+}
+function goBack() {
+  const ax = $('askX'); if (ax && ax.style.display === 'flex') { ax.style.display = 'none'; return; }
+  const x = snap();
+  let t = navStack.pop();
+  while (t && key(t) === key(x)) t = navStack.pop();
+  if (!t) {
+    if (x.ov.length) t = { ...x, ov: x.ov.slice(0, -1) };
+    else if (x.tab && !x.home) t = { ...x, tab: '' };
+    else if (!isRoot(x)) t = { home: true, shared: false, slot: x.slot, tab: '', ov: [] };
+    else return;
+  }
+  navBusy = true; apply(t); navNow = snap(); navSave();
+  setTimeout(() => { navBusy = false; navNow = snap(); paint(); navSave(); }, 0);
+}
+function initNav() {
+  try { const v = JSON.parse(sessionStorage.getItem('nav')); if (v) { navStack = v.s || []; navNow = v.n; } } catch (e) {}
+  navReady = true; track();
+  const o = new MutationObserver(() => track());
+  [$('setupX'), $('suShared'), ...DIALOGS()].forEach(el => o.observe(el, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] }));
+  window.addEventListener('hashchange', () => track());
+  // le schede non aggiungono voci alla cronologia del browser
+  document.addEventListener('click', ev => {
+    const a = ev.target.closest && ev.target.closest('.tabs a'); if (!a) return;
+    ev.preventDefault(); history.replaceState(history.state, '', a.getAttribute('href') === '#personali' ? '#personali' : location.pathname + location.search); window.dispatchEvent(new Event('hashchange'));
+  });
+  document.addEventListener('pointerdown', guard, true);
+  window.addEventListener('popstate', () => { if (canBack()) { goBack(); setTimeout(guard, 0); } });
+}
+
 
 function openExt(u) { try { if (isNative() && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser && u.startsWith('http')) return window.Capacitor.Plugins.Browser.open({ url: u }); } catch (e) {} if (u.startsWith('mailto:')) location.href = u; else window.open(u, '_blank'); }
 // ---------- avvio ----------
-(function start() {
+(async function start() {
   setupHandlers(); settingsHandlers(); fillLangSel();
   $('lkBuy').onclick = buy;
   $('iosPers').onclick = () => { $('iosX').style.display = 'none'; switchTo('personal'); };
@@ -537,23 +612,15 @@ function openExt(u) { try { if (isNative() && window.Capacitor.Plugins && window
   $('iosMail').onclick = () => openExt('mailto:dnl.lab.idea@gmail.com?subject=' + encodeURIComponent('Richiesta sblocco - Speseuro') + '&body=' + encodeURIComponent('Richiesta sblocco della condivisione.\nCodice del registro: ' + (code || '') + '\n\nGrazie.'));
   if ($('sCorner')) $('sCorner').onclick = () => openExt(appInfo.cornerUrl || 'https://dnl-lab-idea.github.io/dnl-lab-corner/');
   if ($('sMail')) $('sMail').onclick = () => openExt('mailto:dnl.lab.idea@gmail.com?subject=' + encodeURIComponent('Speseuro'));
-  // tasto indietro del telefono: un passo indietro nell'app, dalla Home esce
+  // tasto indietro del telefono nell'app Android
   try {
     const AppP = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
-    if (isNative() && AppP && AppP.addListener) AppP.addListener('backButton', () => {
-      const ax = $('askX'); if (ax && ax.style.display === 'flex') { ax.style.display = 'none'; return; }
-      const ovs = [...document.querySelectorAll('.ov.on')].filter(o => o.id !== 'persNoteX'); if (ovs.length) { ovs[ovs.length - 1].classList.remove('on'); return; }
-      if ($('iosX').style.display === 'block') return;
-      const su = $('setupX');
-      if (su.style.display === 'block') {
-        if (!$('suShared').hidden) { if (fromSettings) su.style.display = 'none'; else showSetup('choose'); return; }
-        if (mode) { su.style.display = 'none'; return; }
-        AppP.exitApp(); return;
-      }
-      if (mode) { fromSettings = false; skipPush = false; showSetup('choose'); } else AppP.exitApp();
-    });
+    if (isNative() && AppP && AppP.addListener) AppP.addListener('backButton', () => { if (canBack()) goBack(); else AppP.exitApp(); });
   } catch (e) {}
   if (!mode) { if (!inviteOpen) showSetup('choose'); }
-  else startApp();
+  else await startApp();
+  initNav();
+  let pend = null; try { pend = JSON.parse(sessionStorage.getItem('pendImp')); sessionStorage.removeItem('pendImp'); } catch (e) {}
+  if (pend) { if (mode && curSlot() === pend.target) { $('setupX').style.display = 'none'; runImport('sImpFile', pend.text); } else if (!mode) runImport('suImpFile', pend.text); }
 })();
 if ('serviceWorker' in navigator && !window.Capacitor) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
