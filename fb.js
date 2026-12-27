@@ -263,11 +263,19 @@ function guardImport() {
     return orig.call(inp, ev);
   };
 }
-const SEC_BG = { personal: '#d6ecd8', family: '#dbe9fb', separated: '#fde3cf' };
+const SEC_FRAME = { personal: '#a8e0b8', family: '#a9cdf5', separated: '#fcc7a0' };
+// cornice intorno allo schermo: in Home nessuna; nella schermata del registro, quella della sezione scelta
+function paintFrame() {
+  const fr = $('secFrame'), su = $('setupX'); if (!fr) return;
+  const home = su.style.display === 'block', shared = home && !$('suShared').hidden;
+  const k = shared ? $('suProf').value : (!home && mode ? curSlot() : '');
+  fr.style.display = k ? 'block' : 'none'; if (k) fr.style.borderColor = SEC_FRAME[k] || SEC_FRAME.separated;
+  su.style.background = shared ? '#fff' : '#d6ecd8';
+}
 function applySection() {
   if (!mode) return;
   const k = curSlot(), t = $('secTitle'); if (t) t.textContent = modeName(k);
-  try { if (!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.style.setProperty('--bg', SEC_BG[k] || SEC_BG.separated); } catch (e) {}
+  paintFrame();
 }
 async function startApp() {
   try { await openApp(); guardImport(); applySection(); }
@@ -548,6 +556,7 @@ const isRoot = x => x.home && !x.shared && !x.ov.length;
 function canBack() { return navReady && (navStack.length > 0 || !isRoot(snap()) || $('askX').style.display === 'flex'); }
 function guard() { if (canBack() && !(history.state && history.state.nav)) history.pushState({ nav: 1 }, ''); }
 function paint() {
+  paintFrame();
   const b = $('homeBtn'); if (!b) return;
   b.textContent = tr('‹ Indietro'); b.setAttribute('aria-label', tr('‹ Indietro').replace('‹ ', ''));
   b.style.display = canBack() && $('setupX').style.display !== 'block' ? '' : 'none';
@@ -590,6 +599,7 @@ function initNav() {
   const o = new MutationObserver(() => track());
   [$('setupX'), $('suShared'), ...DIALOGS()].forEach(el => o.observe(el, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] }));
   window.addEventListener('hashchange', () => track());
+  $('suProf').addEventListener('change', paintFrame);
   // le schede non aggiungono voci alla cronologia del browser
   document.addEventListener('click', ev => {
     const a = ev.target.closest && ev.target.closest('.tabs a'); if (!a) return;
