@@ -23,6 +23,7 @@ const setState = (m, s, c) => { mode = m; store = s; if (c !== undefined) code =
 // ---- sezioni: Personale / Famiglia / Separati, ognuna con i suoi dati ----
 let skipPush = false;
 const curSlot = () => mode === 'personal' ? 'personal' : (ls.get('slotProfile') || (window.__getProfile && window.__getProfile()) || 'separated');
+window.__importProfile = () => window.__impProf || (mode && curSlot() === 'separated' ? 'separated' : 'family');
 window.__curSlot = () => (mode ? curSlot() : '');
 const saveCurSlot = () => { if (mode) ls.set('slot_' + curSlot(), JSON.stringify({ mode, store, code: code || null })); };
 function switchTo(target) {
@@ -262,15 +263,21 @@ function guardImport() {
     return orig.call(inp, ev);
   };
 }
+const SEC_BG = { personal: '#d6ecd8', family: '#dbe9fb', separated: '#fde3cf' };
+function applySection() {
+  if (!mode) return;
+  const k = curSlot(), t = $('secTitle'); if (t) t.textContent = modeName(k);
+  try { if (!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.style.setProperty('--bg', SEC_BG[k] || SEC_BG.separated); } catch (e) {}
+}
 async function startApp() {
-  try { await openApp(); guardImport(); }
+  try { await openApp(); guardImport(); applySection(); }
   catch (e) {
     console.error(e);
     if (e && e.code === 'noconfig') { showSetup('choose'); setErr(tr('Configurazione mancante: inserisci i dati Firebase nel file firebase-config.js (vedi la guida).')); }
     else { showSetup('choose'); setErr(tr('Collegamento non riuscito: controlla la connessione e riapri l\'app.')); }
   }
 }
-window.__onLang = () => { refreshModeUI(); fillLangSel(); };
+window.__onLang = () => { refreshModeUI(); fillLangSel(); applySection(); };
 
 // ---------- schermata iniziale ----------
 let goSharedHome = () => {};
@@ -355,10 +362,27 @@ function setupHandlers() {
       if (!target) return;
     }
     $('setupX').style.display = 'none';
-    if (target === 'personal') { ls.set('profile', 'family'); } else { ls.set('profile', target); }
+    ls.set('profile', target === 'separated' ? 'separated' : 'family');
+    window.__impProf = target === 'separated' ? 'separated' : 'family';
+    // le altre sezioni restano pulite: per Famiglia/Separati i dati passano da una zona di appoggio
+    let saved = null;
+    if (target !== 'personal') { await ldbInit(); saved = new Map(LDB.m); for (const k of saved.keys()) idbPut(k, undefined); LDB.m.clear(); }
     setState('personal', 'local', null);
     await startApp(); bypassImp = true;
-    if (target !== 'personal') window.__afterImport = () => { window.__afterImport = null; fromSettings = true; hasExisting = false; resetShared(); $('suProf').value = target; ls.set('homeTarget', target); showSetup('shared'); };
+    window.__afterImport = async () => {
+      window.__afterImport = null; window.__impProf = null;
+      if (target === 'personal') return;
+      try {
+        await loadFB(); const c = newCode(); await regCreate(c); await pushLocalToOnline(c);
+        for (const k of [...LDB.m.keys()]) idbPut(k, undefined); LDB.m = new Map(saved); for (const [k, v] of saved) idbPut(k, v);
+        ls.set('profile', null); ls.set('slotProfile', target); setState('shared', 'online', c); saveCurSlot(); location.reload();
+      } catch (e) {
+        console.error(e);
+        for (const k of [...LDB.m.keys()]) idbPut(k, undefined); LDB.m = new Map(saved); for (const [k, v] of saved) idbPut(k, v);
+        ls.set('mode', null);
+        await askDlg(tr('Impossibile creare il registro: controlla la connessione.'), '', [{ label: 'OK', value: 1 }]); location.reload();
+      }
+    };
     const h = $('sImpFile') && $('sImpFile').onchange; if (h) await h({ target: { files: [f], value: '' } });
     bypassImp = false;
   };
@@ -513,6 +537,22 @@ function openExt(u) { try { if (isNative() && window.Capacitor.Plugins && window
   $('iosMail').onclick = () => openExt('mailto:dnl.lab.idea@gmail.com?subject=' + encodeURIComponent('Richiesta sblocco - Speseuro') + '&body=' + encodeURIComponent('Richiesta sblocco della condivisione.\nCodice del registro: ' + (code || '') + '\n\nGrazie.'));
   if ($('sCorner')) $('sCorner').onclick = () => openExt(appInfo.cornerUrl || 'https://dnl-lab-idea.github.io/dnl-lab-corner/');
   if ($('sMail')) $('sMail').onclick = () => openExt('mailto:dnl.lab.idea@gmail.com?subject=' + encodeURIComponent('Speseuro'));
+  // tasto indietro del telefono: un passo indietro nell'app, dalla Home esce
+  try {
+    const AppP = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+    if (isNative() && AppP && AppP.addListener) AppP.addListener('backButton', () => {
+      const ax = $('askX'); if (ax && ax.style.display === 'flex') { ax.style.display = 'none'; return; }
+      const ovs = [...document.querySelectorAll('.ov.on')].filter(o => o.id !== 'persNoteX'); if (ovs.length) { ovs[ovs.length - 1].classList.remove('on'); return; }
+      if ($('iosX').style.display === 'block') return;
+      const su = $('setupX');
+      if (su.style.display === 'block') {
+        if (!$('suShared').hidden) { if (fromSettings) su.style.display = 'none'; else showSetup('choose'); return; }
+        if (mode) { su.style.display = 'none'; return; }
+        AppP.exitApp(); return;
+      }
+      if (mode) { fromSettings = false; skipPush = false; showSetup('choose'); } else AppP.exitApp();
+    });
+  } catch (e) {}
   if (!mode) { if (!inviteOpen) showSetup('choose'); }
   else startApp();
 })();

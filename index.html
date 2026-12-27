@@ -9,7 +9,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Speseuro">
+<meta name="apple-mobile-web-app-title" content="Spese Dnl.">
 <script src="shim.js"></script>
 <script src="tx_android.js"></script>
 <script type="module" src="fb.js"></script>
@@ -53,7 +53,7 @@ input,select{min-height:44px;border:1px solid var(--line);border-radius:12px;pad
 #sync{font-size:13px}
 </style>
 <header class="top">
-  <div><h1>Speseuro</h1><div id="sync" class="mute">Connessione in corso…</div></div>
+  <div><div id="appSmall" style="font-size:13px;font-weight:600;color:var(--mute)">Speseuro</div><h1 id="secTitle">Speseuro</h1><div id="sync" class="mute">Connessione in corso…</div></div>
   <div class="nav"><button id="prev" aria-label="Mese precedente">‹</button><div id="mLabel"></div><button id="next" aria-label="Mese successivo">›</button><button id="setBtn" aria-label="Impostazioni" style="width:auto"><span aria-hidden="true">⚙</span><span class="setTxt"> Impostazioni</span></button></div>
 </header>
 <style>.tabs{display:flex;gap:6px;background:var(--card);padding:5px;border-radius:16px;margin:0 0 18px}.tabs a{flex:1;text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;color:var(--mute);font-weight:700;text-decoration:none}.tabs a[aria-current=page]{background:var(--bg);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}</style>
@@ -219,7 +219,7 @@ input,select{min-height:44px;border:1px solid var(--line);border-radius:12px;pad
     <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 8v6.5L7.5 23a2 2 0 0 0 1.8 3h13.4a2 2 0 0 0 1.8-3L20 14.5V8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M10.5 8h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="21" r="2.3" fill="#ff5a1f"/></svg>
     <span><b>Dnl<i>.</i> Lab</b> <em>idea</em></span>
   </div>
-  <p class="note"><span class="verTxt">Versione R45</span> · Speseuro</p>
+  <p class="note"><span class="verTxt">Versione R34</span> · Speseuro</p>
 </div>
 
 <style>
@@ -260,7 +260,7 @@ input,select{min-height:44px;border:1px solid var(--line);border-radius:12px;pad
     <button type="button" id="sLeaveX" style="width:100%;margin-top:8px;color:var(--b)">Esci da questo registro</button>
   </div>
   <h2 style="margin-top:22px">Informazioni sull'app</h2>
-  <p class="mute" style="font-size:14px;margin:0 0 10px"><span class="verTxt">Versione R45</span> · Speseuro · Dnl. Lab idea</p>
+  <p class="mute" style="font-size:14px;margin:0 0 10px"><span class="verTxt">Versione R46</span> · Speseuro · Dnl. Lab idea</p>
   <button type="button" id="sCorner" style="width:100%;margin-bottom:8px">Altre app Dnl. Lab</button>
   <button type="button" id="sMail" style="width:100%;margin-bottom:8px">Scrivi a Dnl. Lab</button>
   <button type="button" id="sGuide" style="width:100%">Scarica le istruzioni</button>
@@ -270,7 +270,7 @@ input,select{min-height:44px;border:1px solid var(--line);border-radius:12px;pad
     <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 8v6.5L7.5 23a2 2 0 0 0 1.8 3h13.4a2 2 0 0 0 1.8-3L20 14.5V8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M10.5 8h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="21" r="2.3" fill="#ff5a1f"/></svg>
     <span><b>Dnl<i>.</i> Lab</b> <em>idea</em></span>
   </div>
-  <p class="note"><span class="verTxt">Versione R45</span> · Speseuro</p>
+  <p class="note"><span class="verTxt">Versione R34</span> · Speseuro</p>
 </div>
 </div></div>
 <div class="ov" id="impOv"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="impT"><h2 id="impT"></h2><p id="impM" style="margin:0"></p><div id="impBtns" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"></div></div></div>
@@ -317,7 +317,7 @@ input,select{min-height:44px;border:1px solid var(--line);border-radius:12px;pad
 <div id="setupX" style="position:fixed;inset:0;z-index:30;background:#d6ecd8;display:none;overflow:auto;padding:24px">
   <button type="button" id="suGear" aria-label="Impostazioni" hidden style="position:absolute;right:16px;top:calc(14px + env(safe-area-inset-top));width:48px;min-height:48px;padding:0;border:2.5px solid #111;border-radius:999px;background:#fff;font-size:24px;box-shadow:0 3px 0 #111">⚙</button>
   <div style="max-width:400px;width:100%;margin:0 auto;padding-top:4vh">
-    <h2 style="font-size:28px;margin-bottom:10px">Speseuro</h2>
+    <h2 style="font-size:28px;margin-bottom:10px">Speseuro <span style="font-size:.55em;color:var(--mute)"></span></h2>
     <div id="suChoose">
       <p>Come vuoi usare l'app?</p>
       <button type="button" id="suPers" class="homeTile" style="background:#a8e0b8"><b>Uso personale</b><span>Da solo: le spese restano nel tuo telefono.</span></button>
@@ -343,7 +343,7 @@ input,select{min-height:44px;border:1px solid var(--line);border-radius:12px;pad
     <p id="suErr" style="color:var(--b);min-height:1.5em;margin:10px 0 0"></p>
     <p id="suOk" style="color:var(--ok);margin:0"></p>
     <button type="button" id="suBack" hidden style="margin-top:8px">‹ Indietro</button>
-    <div class="labrow"><div class="lab" aria-label="Dnl. Lab idea"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 8v6.5L7.5 23a2 2 0 0 0 1.8 3h13.4a2 2 0 0 0 1.8-3L20 14.5V8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M10.5 8h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="21" r="2.3" fill="#ff5a1f"/></svg><span><b>Dnl<i>.</i> Lab</b> <em>idea</em></span></div><span class="verTxt" style="font-size:13px;color:#333">Versione R45</span></div>
+    <div class="labrow"><div class="lab" aria-label="Dnl. Lab idea"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 8v6.5L7.5 23a2 2 0 0 0 1.8 3h13.4a2 2 0 0 0 1.8-3L20 14.5V8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M10.5 8h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="21" r="2.3" fill="#ff5a1f"/></svg><span><b>Dnl<i>.</i> Lab</b> <em>idea</em></span></div><span class="verTxt" style="font-size:13px;color:#333">Versione R46</span></div>
     <p style="font-size:13px;margin-top:8px;color:#333">dnl.lab.idea@gmail.com</p>
   </div>
 </div>
@@ -381,7 +381,7 @@ const parseAmt=v=>{let t=String(v||'').trim().replace(/[\s\u00a0\u202f€]/g,'')
   else if(ld>=0){t=(t.match(/\./g).length===1&&/\.\d{1,2}$/.test(t))?t:t.replace(/\./g,'')}
   return parseFloat(t)};
 const TXT=new WeakMap();
-function applyStatic(root){root=root||document.body;document.querySelectorAll('.verTxt').forEach(e=>{e.textContent=T('Versione')+' R45'});document.documentElement.lang=LANG;document.title=T('Speseuro');
+function applyStatic(root){root=root||document.body;document.querySelectorAll('.verTxt').forEach(e=>{e.textContent=T('Versione')+' R46'});document.documentElement.lang=LANG;document.title=T('Speseuro');
   const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=tw.nextNode()){const p=n.parentNode;if(p&&/^(SCRIPT|STYLE)$/.test(p.tagName))continue;let o=TXT.get(n);if(o==null){const k=n.nodeValue.trim();if(!k||!TX[k]&&LANG==='it')continue;if(!TX[k])continue;o=n.nodeValue;TXT.set(n,o)}
     const k=o.trim();n.nodeValue=o.replace(k,T(k))}
   root.querySelectorAll('[placeholder],[aria-label],[title]').forEach(el=>{for(const a of['placeholder','aria-label','title']){if(!el.hasAttribute(a))continue;const key='__o_'+a;if(el[key]==null){const v=el.getAttribute(a);if(!TX[v])continue;el[key]=v}el.setAttribute(a,T(el[key]))}})}
@@ -656,7 +656,7 @@ async function buildExport(){
   const files=[];let miss=0;
   for(const f of ids.values()){try{const r=await fetch(blobUrl(f.id));if(!r.ok)throw 0;const bl=await r.blob();const data=await new Promise((ok,ko)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=ko;fr.readAsDataURL(bl)});files.push({...f,type:f.type||bl.type,data})}catch(e){miss++;files.push({...f,data:null})}}
   const c={...cfg};delete c.pinHash;
-  return{miss,out:{app:APPNAME,tipo:'spese-condivise',formato:2,modo:(window.__curSlot?window.__curSlot():''),versione:'R45',esportato:new Date().toISOString(),
+  return{miss,out:{app:APPNAME,tipo:'spese-condivise',formato:2,modo:(window.__curSlot?window.__curSlot():''),versione:'R34',esportato:new Date().toISOString(),
     config:c,spese:expenses,fisse:fixed,pagati:paid,saldi:settled,note:notes,ricevute:rcs,
     personale:{io:me,pulsanti:myQuick,spese:pers,fisse:pfix,fissePagate:pfPaid},file:files}}}
 $('sExport').onclick=async()=>{const b=$('sExport');if(!dl){flash(T('Il salvataggio del file non è disponibile qui.'));return}
@@ -673,7 +673,7 @@ $('sImpFile').onchange=async ev=>{const f=ev.target.files&&ev.target.files[0];ev
   let d=null;try{d=JSON.parse(await f.text())}catch(e){}
   const close={label:T('Chiudi')};
   if(!d||typeof d!=='object'){impDlg(T('File non riconosciuto'),T('Questo file non è una copia dati di {a}. Scegli il file giusto.',{a:APPNAME}),[close]);return}
-  if(d.app!==APPNAME&&d.app!=='Spese condivise Dnl. App'&&d.app!=='Spesometro'){const an=typeof d.app==='string'&&d.app.trim()?d.app.trim().slice(0,60):'';
+  if(d.app!==APPNAME&&d.app!=='Spese condivise Dnl. App'&&d.app!=='Spesometro'&&d.app!=='Spesometro familiare'){const an=typeof d.app==='string'&&d.app.trim()?d.app.trim().slice(0,60):'';
     if(!an){impDlg(T('File non riconosciuto'),T('Questo file non è una copia dati di {a}. Scegli il file giusto.',{a:APPNAME}),[close]);return}
     impDlg(T('File di un\'altra applicazione'),T('Questo file è di {a}, non di {b}. Scegli il file giusto.',{a:an,b:APPNAME}),[{label:T('Vuoi scaricare l\'applicazione giusta?'),href:PLAY_SEARCH(an),primary:true},close]);return}
   const nS=(d.spese||[]).length,nF=(d.fisse||[]).length;
@@ -684,7 +684,7 @@ async function doImport(d){
   try{
     for(const x of (d.file||[])){if(!x||!x.id)continue;if(x.data&&assetsNS){try{const bl=fileBlob(x.data);const r=await assetsNS.upload(new File([bl],x.name||'file',{type:x.type||bl.type}));map[x.id]=r.id}catch(e){lost++;map[x.id]=x.id}}else{lost++;map[x.id]=x.id}}
     const rm=a=>(Array.isArray(a)?a:[]).map(o=>({...o,id:map[o.id]||o.id}));
-    const c=d.config||{};cfg={...cfg,profile:c.profile||cfg.profile||'separated',nameC:c.nameC||'',nameA:c.nameA||cfg.nameA,nameB:c.nameB||cfg.nameB,dueDay:c.dueDay||cfg.dueDay||null};await put('config','main',{...cfg});
+    const c=d.config||{};cfg={...cfg,profile:(window.__importProfile?window.__importProfile():(c.profile||cfg.profile||'separated')),nameC:c.nameC||'',nameA:c.nameA||cfg.nameA,nameB:c.nameB||cfg.nameB,dueDay:c.dueDay||cfg.dueDay||null};await put('config','main',{...cfg});
     for(const e of (d.spese||[])){const o={...e};if(o.docs)o.docs=rm(o.docs);upsert(expenses,o);await put('expenses',o.id,o)}
     for(const x of (d.fisse||[])){upsert(fixed,x);await put('fixed',x.id,x)}
     for(const k of Object.keys(d.pagati||{})){paid[k]=true;await put('paid',k,{paid:true,ts:Date.now()})}
@@ -714,7 +714,7 @@ const GUIDE=()=>[
 function buildGuidePdf(){const w=pdfWriter(),{M,W,st}=w;const g='#5b6878';
   const wrap=(t,n)=>{const ws=String(t).split(' ');const out=[];let l='';for(const x of ws){if((l+' '+x).trim().length>n){out.push(l);l=x}else l=(l+' '+x).trim()}if(l)out.push(l);return out};
   w.text(T('Istruzioni per l\'uso'),M,st.y-8,22,true);st.y-=32;
-  w.text(APPNAME+' · '+T('Versione')+' R45',M,st.y,10,false,g);st.y-=26;
+  w.text(APPNAME+' · '+T('Versione')+' R46',M,st.y,10,false,g);st.y-=26;
   GUIDE().forEach(([h,t],i)=>{const ls=wrap(T(t),92);if(st.y-(30+ls.length*14)<M+40)w.newPage();
     w.text((i+1)+'. '+T(h),M,st.y,12.5,true);st.y-=17;for(const l of ls){w.text(l,M+14,st.y,10.5);st.y-=14}st.y-=12});
   return w.finish('')}
@@ -926,7 +926,7 @@ $('inbox').onclick=ev=>{const b=ev.target.closest('[data-go]');if(!b)return;mont
 function renderWa(){const a=$('waBtn');if(!a)return;if(FAM()){a.hidden=true;a.style.display='none';return}const st=settled[month];if(!(isFinal()&&st&&me&&st.by===me&&!st.confirmed)){a.hidden=true;a.style.display='none';return}a.style.display='flex';
   const mn=$('mLabel').textContent;const txt=T('Pagamento saldo di {m} effettuato il {d}',{m:mn,d:new Date(st.ts).toLocaleDateString(LOC())})+(st.amount?' · '+eur(st.amount):'')+(rcOf(month).length?' · '+T('ricevuta allegata'):'')+'.\n'+T('Controlla e conferma su Speseuro: {u}',{u:location.href.split('#')[0]});
   a.href='https://wa.me/?text='+encodeURIComponent(txt);a.textContent=T('Avvisa {n} su WhatsApp',{n:N(other(me))});a.hidden=false}
-const PDF_VER=()=>T('Versione')+' R45 · Speseuro';
+const PDF_VER=()=>T('Versione')+' R46 · Speseuro';
 function pdfFirma(M,y){// icona provetta + "Dnl. Lab idea" (testo con /F1 regular, /F2 bold)
   const k=0.5,x=M,Y=v=>(y+(32-v)*k).toFixed(2),X=v=>(x+v*k).toFixed(2);
   return [`0.078 0.125 0.165 RG ${(2.4*k).toFixed(2)} w 1 j 1 J`,

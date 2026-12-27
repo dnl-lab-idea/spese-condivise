@@ -78,7 +78,7 @@ BT 1 0 0 1 100.7147 28.20472 Tm /F2+0 12.5 Tf 15 TL ( Lab) Tj T* ET
 .356863 .407843 .470588 rg
 BT 1 0 0 1 124.6405 28.20472 Tm /F3+0 11 Tf 13.2 TL (idea) Tj T* ET
 .356863 .407843 .470588 rg
-BT 1 0 0 1 366.4535 35.43307 Tm /F4+0 8.5 Tf 10.2 TL (Versione R45 \001 Speseuro) Tj T* ET
+BT 1 0 0 1 434.1464 35.43307 Tm /F4+0 8.5 Tf 10.2 TL (Versione R46 \001 Speseuro) Tj T* ET
 BT 1 0 0 1 501.7853 24.09449 Tm /F4+0 8.5 Tf 10.2 TL (Pagina 1) Tj T* ET
 Q
 q
@@ -868,14 +868,14 @@ endobj
 23 0 obj
 <<
 /Author (Dnl\056 Lab)
-/CreationDate (D\07220261227163947\05301\04700\047)
+/CreationDate (D\07220261227172443\05301\04700\047)
 /Creator (\050unspecified\051)
 /Keywords ()
-/ModDate (D\07220261227163947\05301\04700\047)
+/ModDate (D\07220261227172443\05301\04700\047)
 /Producer (ReportLab PDF Library \055 \050opensource\051)
 /Subject (\050unspecified\051)
 /Title (Come installare Speseuro su iPhone)
-/Trapped (\057False)
+/Trapped /False
 >>
 endobj
 xref
@@ -909,8 +909,8 @@ trailer
 /Size 24
 /Root 1 0 R
 /Info 23 0 R
-/ID [ <fb09ac8e05d35b21f10e9c24a3489e60> <fb09ac8e05d35b21f10e9c24a3489e60> ]
+/ID [ <6f4d178b1d20e07c4b931d185854aef1> <6f4d178b1d20e07c4b931d185854aef1> ]
 >>
 startxref
-93077
+93072
 %%EOF
