@@ -88,6 +88,12 @@ async function ldbInit() {
   for (const [k, v] of LDB.m) if (k.startsWith('files/') && v && v.data) fileUrls[k.slice(6)] = URL.createObjectURL(dataUrlToBlob(v.data));
 }
 function idbPut(k, v) { if (!LDB.idb) return; try { const st = LDB.idb.transaction('kv', 'readwrite').objectStore('kv'); v === undefined ? st.delete(k) : st.put(v, k); } catch (e) {} }
+window.__copyToPersonal = async p => {
+  try {
+    const db = await idbOpen(); const st = db.transaction('kv', 'readwrite').objectStore('kv');
+    st.put(p, 'data/users/local/lists/personali/' + p.id);
+  } catch (e) { console.error(e); }
+};
 const clone = v => JSON.parse(JSON.stringify(v));
 const parentOf = p => p.split('/').slice(0, -1).join('/');
 const snapDoc = p => { const has = LDB.m.has(p); return { exists: has, data: () => (has ? clone(LDB.m.get(p)) : undefined), metadata: { fromCache: false, hasPendingWrites: false }, id: p.split('/').pop() }; };
@@ -255,6 +261,11 @@ function guardImport() {
     if (!bypassImp) {
       const f = ev.target.files && ev.target.files[0]; let d = null;
       if (f) { try { d = JSON.parse(await f.text()); } catch (e) {} }
+      const dProf = d && d.config && d.config.profile;
+      if (d && curSlot() === 'personal' && !['personal', 'family', 'separated'].includes(d.modo) && dProf === 'separated') {
+        ev.target.value = '';
+        await askDlg(tr('File non riconosciuto'), tr('Questo file è di Separati e non può entrare in Personale: aprilo da Separati.'), [{ label: tr('Chiudi'), value: 1 }]); return;
+      }
       if (d && ['personal', 'family', 'separated'].includes(d.modo) && d.modo !== curSlot()) {
         ev.target.value = '';
         await askDlg(tr('File non riconosciuto'), tr('Questo backup è di {m}. Aprilo dalla Home e importalo lì.', { m: modeName(d.modo) }), [{ label: tr('Chiudi'), value: 1 }]); return;
@@ -275,6 +286,12 @@ function paintFrame() {
 function applySection() {
   if (!mode) return;
   const k = curSlot(), t = $('secTitle'); if (t) t.textContent = modeName(k);
+  document.body.classList.toggle('pslot', k === 'personal'); document.body.dataset.slot = k;
+  try {
+    if (k === 'personal') { sessionStorage.setItem('fh', '1'); if (location.hash !== '#personali') { history.replaceState(history.state, '', '#personali'); if (window.route) window.route(); } }
+    else if (sessionStorage.getItem('fh')) { sessionStorage.removeItem('fh'); if (location.hash === '#personali') { history.replaceState(history.state, '', location.pathname + location.search); if (window.route) window.route(); } }
+  } catch (e) {}
+  const hs = $('hSec'); if (hs) hs.textContent = tr('Impostazioni · {n}', { n: modeName(k) });
   paintFrame();
 }
 async function startApp() {
@@ -354,6 +371,14 @@ async function joinCode() {
 function setupHandlers() {
   $('suPers').onclick = () => { if (mode) return switchTo('personal'); ls.set('profile', 'family'); setState('personal', 'local', null); $('persNoteX').classList.add('on'); };
   $('homeBtn').onclick = () => goBack();
+  $('menuBtn').onclick = () => { DIALOGS().forEach(o => o.classList.remove('on')); fromSettings = false; skipPush = false; showSetup('choose'); };
+  $('pinBtn').onclick = () => {
+    if (!mode) return;
+    const k = curSlot(), on = ls.get('pin') !== k;
+    if (on && k !== 'personal') ls.set('slotProfile', k);
+    saveCurSlot(); ls.set('pin', on ? k : null); paint();
+    if (window.flash) window.flash(tr(on ? "Puntina attaccata: l'app si apre qui." : "Puntina staccata: l'app si apre dal menu principale."));
+  };
   $('persNoteOk').onclick = () => { $('persNoteX').classList.remove('on'); startApp(); };
   const goShared = p => { ls.set('profile', p); ls.set('homeTarget', p); fromSettings = false; hasExisting = false; resetShared(); $('suProf').value = p; showSetup('shared'); };
   goSharedHome = goShared;
@@ -365,7 +390,8 @@ function setupHandlers() {
     let d = null; try { d = JSON.parse(await f.text()); } catch (e) {}
     let target = d && ['personal', 'family', 'separated'].includes(d.modo) ? d.modo : null;
     if (!target) {
-      if (d && typeof d === 'object') target = await askMode();
+      if (d && typeof d === 'object' && d.config && d.config.profile === 'separated') target = 'separated';
+      else if (d && typeof d === 'object') target = await askMode();
       else target = 'personal';   // il vecchio controllo del file mostrerà l'errore
       if (!target) return;
     }
@@ -558,8 +584,9 @@ function guard() { if (canBack() && !(history.state && history.state.nav)) histo
 function paint() {
   paintFrame();
   const b = $('homeBtn'); if (!b) return;
-  b.textContent = tr('‹ Indietro'); b.setAttribute('aria-label', tr('‹ Indietro').replace('‹ ', ''));
-  b.style.display = canBack() && $('setupX').style.display !== 'block' ? '' : 'none';
+  b.setAttribute('aria-label', tr('‹ Indietro').replace('‹ ', ''));
+  $('topIcons').style.display = $('setupX').style.display !== 'block' && mode ? 'flex' : 'none';
+  $('pinBtn').setAttribute('aria-pressed', String(!!mode && ls.get('pin') === curSlot()));
 }
 function track() {
   if (!navReady || navBusy) return;
@@ -627,8 +654,22 @@ function openExt(u) { try { if (isNative() && window.Capacitor.Plugins && window
     const AppP = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
     if (isNative() && AppP && AppP.addListener) AppP.addListener('backButton', () => { if (canBack()) goBack(); else AppP.exitApp(); });
   } catch (e) {}
+  // avvio nuovo (non un ricaricamento): con la puntina si apre quella sezione, senza si apre il menu
+  let fresh = false; try { fresh = !sessionStorage.getItem('run'); sessionStorage.setItem('run', '1'); } catch (e) {}
+  if (fresh && mode && ls.get('pin') && !inviteOpen) {
+    const sp = document.createElement('div'); sp.id = 'splashX';
+    sp.style.cssText = 'position:fixed;inset:0;z-index:99;background:#2563d6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff';
+    sp.innerHTML = '<img src="icons/icon-192.png" width="112" height="112" alt="" style="border-radius:26px"><div style="font-size:34px;font-weight:800">Speseuro</div>';
+    document.body.appendChild(sp);
+    await new Promise(r => setTimeout(r, 1100)); sp.remove();
+  }
   if (!mode) { if (!inviteOpen) showSetup('choose'); }
-  else await startApp();
+  else {
+    const pin = ls.get('pin');
+    if (fresh && !inviteOpen && pin && pin !== curSlot() && ls.get('slot_' + pin)) { saveCurSlot(); switchTo(pin); return; }
+    await startApp();
+    if (fresh && !inviteOpen && pin !== curSlot()) showSetup('choose');
+  }
   initNav();
   let pend = null; try { pend = JSON.parse(sessionStorage.getItem('pendImp')); sessionStorage.removeItem('pendImp'); } catch (e) {}
   if (pend) { if (mode && curSlot() === pend.target) { $('setupX').style.display = 'none'; runImport('sImpFile', pend.text); } else if (!mode) runImport('suImpFile', pend.text); }
