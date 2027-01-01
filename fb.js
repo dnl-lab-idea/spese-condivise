@@ -71,6 +71,19 @@ const downloads = {
   save: async ({ filename, data }) => {
     const mime = filename.endsWith('.pdf') ? 'application/pdf' : filename.endsWith('.dnl') || filename.endsWith('.json') ? 'application/octet-stream' : 'application/octet-stream';
     const f = new File([data], filename, { type: mime });
+    window.__savedWhere = '';
+    if (isNative() && /\.(dnl|json)$/.test(filename)) {
+      try {
+        const P = window.Capacitor.Plugins || {};
+        if (P.Filesystem) {
+          try { await P.Filesystem.requestPermissions(); } catch (e) {}
+          const b64 = (await readAsDataURL(f)).split(',')[1];
+          await P.Filesystem.writeFile({ path: 'Speseuro/' + filename, data: b64, directory: 'DOCUMENTS', recursive: true });
+          window.__savedWhere = 'Documenti › Speseuro';
+          return { status: 'saved' };
+        }
+      } catch (e) { console.error('salvataggio in Documenti non riuscito', e); }
+    }
     if (isNative()) { if (await nativeShare(f, filename)) return { status: 'saved' }; }
     try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: filename }); return { status: 'saved' }; } }
     catch (e) { if (e && e.name === 'AbortError') throw { code: 'declined' }; }
